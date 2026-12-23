@@ -25,6 +25,8 @@ public class FormPelanggan extends JPanel {
     private final JTextField txtNoPolisi = new JTextField(16);
     private final JTextField txtInfo = new JTextField(16);
     private final JLabel lblInfo = new JLabel();
+    private final JTextField txtCari = new JTextField(18);
+    private final JComboBox<String> cbFilter = new JComboBox<>(new String[] {"SEMUA", "REGULER", "MEMBER"});
     private final DefaultTableModel modelTabel = Tampilan.modelTabel(
             "Kode", "Nama", "No. HP", "No. Polisi", "Jenis", "Alamat/No. member");
     private final JTable tabel = Tampilan.tabel(modelTabel);
@@ -54,6 +56,10 @@ public class FormPelanggan extends JPanel {
         add(Tampilan.rataAtas(kiri, 375), BorderLayout.WEST);
 
         JPanel kanan = new JPanel(new BorderLayout(0, 6));
+        kanan.add(Tampilan.baris(new JLabel("Cari kode/nama"), txtCari, cbFilter,
+                Tampilan.tombol("Cari", this::muatData)), BorderLayout.NORTH);
+        txtCari.addActionListener(e -> muatData());
+        cbFilter.addActionListener(e -> muatData());
         Tampilan.lebarKolom(tabel, 58, 105, 105, 85, 72, 135);
         kanan.add(new JScrollPane(tabel), BorderLayout.CENTER);
         add(kanan, BorderLayout.CENTER);
@@ -66,7 +72,9 @@ public class FormPelanggan extends JPanel {
 
     private void muatData() {
         try {
-            daftar = pelangganDao.cariSemua();
+            String filter = (String) cbFilter.getSelectedItem();
+            String kataKunci = txtCari.getText().trim();
+            daftar = "SEMUA".equals(filter) ? pelangganDao.cari(kataKunci) : pelangganDao.cari(kataKunci, filter);
             modelTabel.setRowCount(0);
             for (Pelanggan pelanggan : daftar) {
                 modelTabel.addRow(new Object[] {
@@ -87,6 +95,9 @@ public class FormPelanggan extends JPanel {
         pelanggan.setNoHp(txtNoHp.getText());
         pelanggan.setNoPolisi(txtNoPolisi.getText());
         pelanggan.setInfoKhusus(txtInfo.getText());
+        if (pelangganDao.kodeSudahAda(pelanggan.getKode(), idTerpilih)) {
+            throw new IllegalArgumentException("Kode " + pelanggan.getKode() + " sudah dipakai.");
+        }
         return pelanggan;
     }
 

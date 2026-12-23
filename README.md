@@ -44,4 +44,16 @@ Kebutuhan modul: F5, D2, D3. Commit: `hari-2`.
 | 4 | Membuat form login dan menu utama | `view/FormLogin`, `MenuUtama` |
 | 5 | Membuat CRUD pelanggan | `view/FormPelanggan` |
 
+### [H-3](H-3): CRUD item servis, validasi, dan pencarian
+
+Kebutuhan modul: D3, F2. Commit: `hari-3`.
+
+| No | Tugas | Hasil |
+|---|---|---|
+| 1 | Membuat DAO item servis | `dao/ItemServisDao` |
+| 2 | Membuat CRUD jasa dan sparepart | `view/FormItemServis` |
+| 3 | Menambah pemeriksaan kode duplikat | `kodeSudahAda()` di kedua DAO |
+| 4 | Menambah pencarian kode/nama dan filter jenis | `cari(String)`, `cari(String, String)` |
+| 5 | Menguji pesan validasi | setter pada package `model` |
+
 Penyusunan kode dibantu asisten AI (Claude) dan dicantumkan di laporan Bagian 8.

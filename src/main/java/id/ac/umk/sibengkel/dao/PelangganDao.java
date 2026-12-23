@@ -46,15 +46,45 @@ public class PelangganDao implements Dao<Pelanggan> {
 
     @Override
     public List<Pelanggan> cariSemua() throws SQLException {
+        return cari("");
+    }
+
+    /** Mencari berdasarkan sebagian kode atau nama, semua jenis. */
+    public List<Pelanggan> cari(String kataKunci) throws SQLException {
+        return cari(kataKunci, "");
+    }
+
+    /** Overloading: pencarian yang juga disaring menurut jenis (kosong = semua jenis). */
+    public List<Pelanggan> cari(String kataKunci, String jenis) throws SQLException {
+        String sql = "SELECT * FROM pelanggan WHERE (kode LIKE ? OR nama LIKE ?) "
+                + "AND (? = '' OR jenis = ?) ORDER BY kode";
         List<Pelanggan> hasil = new ArrayList<>();
         try (Connection con = Koneksi.getKoneksi();
-             PreparedStatement ps = con.prepareStatement("SELECT * FROM pelanggan ORDER BY kode");
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                hasil.add(petakan(rs));
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, "%" + kataKunci + "%");
+            ps.setString(2, "%" + kataKunci + "%");
+            ps.setString(3, jenis);
+            ps.setString(4, jenis);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    hasil.add(petakan(rs));
+                }
             }
         }
         return hasil;
+    }
+
+    /** Benar bila kode sudah dipakai data lain (selain idKecuali). */
+    public boolean kodeSudahAda(String kode, int idKecuali) throws SQLException {
+        String sql = "SELECT 1 FROM pelanggan WHERE kode = ? AND id <> ?";
+        try (Connection con = Koneksi.getKoneksi();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, kode);
+            ps.setInt(2, idKecuali);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
     }
 
     private void isiParameter(PreparedStatement ps, Pelanggan p) throws SQLException {

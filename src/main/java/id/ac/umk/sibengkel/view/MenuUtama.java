@@ -25,6 +25,7 @@ public class MenuUtama extends JFrame {
         menu.setOpaque(false);
         menu.add(tombolMenu("Beranda", () -> buka(beranda(petugas))));
         menu.add(tombolMenu("Data Pelanggan", () -> buka(new FormPelanggan())));
+        menu.add(tombolMenu("Data Item Servis", () -> buka(new FormItemServis())));
         menu.add(tombolMenu("Logout", this::logout));
 
         JLabel merek = new JLabel("SIBengkel");
