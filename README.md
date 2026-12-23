@@ -56,4 +56,16 @@ Kebutuhan modul: D3, F2. Commit: `hari-3`.
 | 4 | Menambah pencarian kode/nama dan filter jenis | `cari(String)`, `cari(String, String)` |
 | 5 | Menguji pesan validasi | setter pada package `model` |
 
+### [H-4](H-4): Transaksi servis master-detail
+
+Kebutuhan modul: D4, F4. Commit: `hari-4`.
+
+| No | Tugas | Hasil |
+|---|---|---|
+| 1 | Menyimpan header, detail, dan stok dalam satu transaksi | `dao/ServisDao.simpan()` |
+| 2 | Memeriksa batas item dan stok | `service/ServisService` |
+| 3 | Menghitung biaya dan diskon secara polimorfis | `Servis.getTotalBiaya()`, `getDiskon()` |
+| 4 | Membuat form servis baru dan daftar servis | `view/FormServis` |
+| 5 | Membatalkan servis dan mengembalikan stok | `dao/ServisDao.batalkan()` |
+
 Penyusunan kode dibantu asisten AI (Claude) dan dicantumkan di laporan Bagian 8.

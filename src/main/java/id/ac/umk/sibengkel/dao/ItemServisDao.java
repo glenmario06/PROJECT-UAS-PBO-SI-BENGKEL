@@ -87,6 +87,17 @@ public class ItemServisDao implements Dao<ItemServis> {
         }
     }
 
+    /** Mengambil data terbaru satu item, misalnya untuk memeriksa stok. */
+    public ItemServis cariId(int id) throws SQLException {
+        try (Connection con = Koneksi.getKoneksi();
+             PreparedStatement ps = con.prepareStatement("SELECT * FROM item_servis WHERE id = ?")) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? petakan(rs) : null;
+            }
+        }
+    }
+
     private void isiParameter(PreparedStatement ps, ItemServis item) throws SQLException {
         ps.setString(1, item.getKode());
         ps.setString(2, item.getNama());
