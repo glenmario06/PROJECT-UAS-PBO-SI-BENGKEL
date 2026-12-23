@@ -6,7 +6,12 @@ Teknologi: Java 17+, Swing (FlatLaf), MySQL lewat JDBC, OpenPDF, Maven.
 
 ## Menjalankan
 
-Di VS Code pilih **File > Open Folder** ke folder proyek ini, buka `Main.java`, lalu klik **Run**.
+1. Buka XAMPP, lalu Start **MySQL**.
+2. Impor `sql/db_sibengkel.sql` lewat phpMyAdmin.
+3. Bila user atau password MySQL bukan bawaan XAMPP, ubah `src/main/resources/db.properties`.
+4. Di VS Code pilih **File > Open Folder** ke folder proyek ini, buka `Main.java`, lalu klik **Run**.
+
+Login: `admin` / `admin123` atau `petugas` / `petugas123`.
 
 Lewat terminal: `mvn package`, lalu `java -jar target/SIBengkel.jar`.
 
@@ -26,5 +31,17 @@ Kebutuhan modul: T1, D1, F1-F4. Commit: `hari-1`.
 | 4 | Menulis hierarki item servis | `model/ItemServis`, `Jasa`, `Sparepart` |
 | 5 | Menulis transaksi | `model/Servis`, `DetailServis`, `Petugas` |
 | 6 | Menjalankan contoh polymorphism di konsol | `DemoPolymorphism` |
+
+### [H-2](H-2): Database, login, menu, dan CRUD pelanggan
+
+Kebutuhan modul: F5, D2, D3. Commit: `hari-2`.
+
+| No | Tugas | Hasil |
+|---|---|---|
+| 1 | Membuat script 5 tabel dan data contoh | `sql/db_sibengkel.sql` |
+| 2 | Membuat koneksi JDBC dari file pengaturan | `util/Koneksi`, `db.properties` |
+| 3 | Membuat interface dan DAO | `dao/Dao<T>`, `PelangganDao`, `PetugasDao` |
+| 4 | Membuat form login dan menu utama | `view/FormLogin`, `MenuUtama` |
+| 5 | Membuat CRUD pelanggan | `view/FormPelanggan` |
 
 Penyusunan kode dibantu asisten AI (Claude) dan dicantumkan di laporan Bagian 8.
