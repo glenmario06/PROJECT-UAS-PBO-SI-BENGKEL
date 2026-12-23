@@ -40,13 +40,16 @@ public class PreviewLaporan extends JDialog implements Printable {
         this.laporan = laporan;
         susunKertas();
         JPanel meja = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 16));
-        meja.setBackground(new Color(0xD5D9DE));
+        meja.setBackground(Tema.LATAR);
         meja.add(kertas);
         add(new JScrollPane(meja), BorderLayout.CENTER);
-        add(Tampilan.baris(
-                Tampilan.tombolUtama("Cetak", this::cetak),
-                Tampilan.tombol("Ekspor PDF", this::eksporPdf),
-                Tampilan.tombol("Tutup", this::dispose)), BorderLayout.SOUTH);
+        JPanel tombol = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 12));
+        tombol.setBackground(Tema.PUTIH);
+        tombol.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Tema.GARIS));
+        tombol.add(Tampilan.tombol("Tutup", this::dispose));
+        tombol.add(Tampilan.tombol("Ekspor PDF", this::eksporPdf));
+        tombol.add(Tampilan.tombolUtama("Cetak", this::cetak));
+        add(tombol, BorderLayout.SOUTH);
         setSize(860, 600);
         setLocationRelativeTo(induk);
     }
@@ -55,7 +58,7 @@ public class PreviewLaporan extends JDialog implements Printable {
         kertas.setLayout(new BoxLayout(kertas, BoxLayout.Y_AXIS));
         kertas.setBackground(Color.WHITE);
         kertas.setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
-        tambah(new JLabel("SIBengkel - Bengkel Servis Motor"));
+        tambah(Tampilan.teks("SIBengkel - Bengkel Servis Motor", 12f, Font.BOLD, Tema.ORANYE));
         JLabel judul = Tampilan.judul(laporan.judul());
         judul.setBorder(BorderFactory.createEmptyBorder(4, 0, 10, 0));
         tambah(judul);
@@ -69,17 +72,18 @@ public class PreviewLaporan extends JDialog implements Printable {
             kolomKanan[i] = laporan.kolomAngka() + i;
         }
         JTable tabel = Tampilan.tabel(model, kolomKanan);
+        tabel.setRowHeight(30);
         for (int i = 0; i < laporan.kolom().length; i++) {
             String kolom = laporan.kolom()[i];
-            boolean sempit = kolom.equals("Servis") || (kolom.equals("Item") && i > 1) || kolom.equals("Kode");
-            tabel.getColumnModel().getColumn(i).setPreferredWidth(i == 1 ? 130 : sempit ? 55 : 90);
+            boolean sempit = kolom.equals("Servis") || (kolom.equals("Item") && i > 1);
+            tabel.getColumnModel().getColumn(i).setPreferredWidth(i == 1 ? 130 : sempit ? 68 : 90);
         }
         JPanel panelTabel = new JPanel(new BorderLayout());
         panelTabel.setBackground(Color.WHITE);
         panelTabel.setBorder(BorderFactory.createEmptyBorder(12, 0, 12, 0));
         panelTabel.add(tabel.getTableHeader(), BorderLayout.NORTH);
         panelTabel.add(tabel, BorderLayout.CENTER);
-        panelTabel.setPreferredSize(new Dimension(700, 24 + 28 + 26 * laporan.baris().size()));
+        panelTabel.setPreferredSize(new Dimension(700, 40 + 31 * laporan.baris().size()));
         tambah(panelTabel);
 
         for (String[] baris : laporan.ringkasan()) {

@@ -1,71 +1,85 @@
 package id.ac.umk.sibengkel.view;
 
+import com.formdev.flatlaf.FlatClientProperties;
+import id.ac.umk.sibengkel.dao.DashboardDao;
 import id.ac.umk.sibengkel.dao.ItemServisDao;
 import id.ac.umk.sibengkel.model.ItemServis;
 import id.ac.umk.sibengkel.model.ModelFactory;
 import id.ac.umk.sibengkel.util.Format;
 import id.ac.umk.sibengkel.util.Pesan;
 import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.sql.SQLException;
 import java.util.List;
-import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
 /** CRUD Data Item Servis (Jasa dan Sparepart). Form hanya membaca input dan memanggil DAO. */
 public class FormItemServis extends JPanel {
     private final ItemServisDao itemDao = new ItemServisDao();
-    private final JComboBox<String> cbJenis = new JComboBox<>(new String[] {"JASA", "SPAREPART"});
-    private final JTextField txtKode = new JTextField(16);
-    private final JTextField txtNama = new JTextField(16);
-    private final JTextField txtHarga = new JTextField(16);
-    private final JTextField txtStok = new JTextField(16);
-    private final JTextField txtInfo = new JTextField(16);
+    private final Pilihan cbJenis = new Pilihan(new String[] {"Jasa", "Sparepart"}, new String[] {"JASA", "SPAREPART"});
+    private final JTextField txtKode = new JTextField();
+    private final JTextField txtNama = new JTextField();
+    private final JTextField txtHarga = new JTextField();
+    private final JTextField txtStok = new JTextField();
+    private final JTextField txtInfo = new JTextField();
     private final JLabel lblInfo = new JLabel();
-    private final JTextField txtCari = new JTextField(18);
-    private final JComboBox<String> cbFilter = new JComboBox<>(new String[] {"SEMUA", "JASA", "SPAREPART"});
+    private final JTextField txtCari = Tampilan.kolomCari("Cari kode atau nama...", this::muatData);
+    private final Pilihan cbFilter = new Pilihan(new String[] {"Semua", "Jasa", "Sparepart"},
+            new String[] {"SEMUA", "JASA", "SPAREPART"});
+    private final JLabel lblJumlah = Tampilan.keterangan("");
     private final DefaultTableModel modelTabel = Tampilan.modelTabel(
             "Kode", "Nama", "Jenis", "Harga", "Stok", "Durasi / Merk");
-    private final JTable tabel = Tampilan.tabel(modelTabel, 3, 4);
+    private final JTable tabel = Tampilan.tabel(modelTabel, 3);
 
     private List<ItemServis> daftar = List.of();
     private int idTerpilih; // 0 = data baru
 
     public FormItemServis() {
-        setLayout(new BorderLayout(14, 10));
-        add(Tampilan.judul("Data Item Servis (Jasa dan Sparepart)"), BorderLayout.NORTH);
+        super(new BorderLayout(20, 0));
+        setOpaque(false);
+        txtKode.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "JS005 / SP006");
+        txtNama.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Nama jasa atau sparepart");
+        txtHarga.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "50000");
 
-        JPanel isian = Tampilan.panelIsian("Isian data");
-        Tampilan.isian(isian, 0, new JLabel("Jenis"), cbJenis);
-        Tampilan.isian(isian, 1, new JLabel("Kode"), txtKode);
-        Tampilan.isian(isian, 2, new JLabel("Nama"), txtNama);
-        Tampilan.isian(isian, 3, new JLabel("Harga (Rp)"), txtHarga);
-        Tampilan.isian(isian, 4, new JLabel("Stok"), txtStok);
-        Tampilan.isian(isian, 5, lblInfo, txtInfo);
+        Kartu form = new Kartu("Form Item Servis", "Jasa tidak memiliki stok");
+        JPanel tombol = Tampilan.bening(new GridLayout(2, 2, 8, 8));
+        tombol.add(Tampilan.tombolUtama("Simpan", this::simpan));
+        tombol.add(Tampilan.tombol("Ubah", this::ubah));
+        tombol.add(Tampilan.tombolBahaya("Hapus", this::hapus));
+        tombol.add(Tampilan.tombol("Bersihkan", this::bersihkan));
+        form.add(Tampilan.tumpuk(14,
+                Tampilan.isian("Jenis item", cbJenis),
+                Tampilan.isian("Kode", txtKode),
+                Tampilan.isian("Nama", txtNama),
+                Tampilan.sejajar(12, Tampilan.isian("Harga (Rp)", txtHarga), Tampilan.isian("Stok", txtStok)),
+                Tampilan.isian(lblInfo, txtInfo),
+                Tampilan.garis(),
+                tombol), BorderLayout.CENTER);
+        form.setPreferredSize(new Dimension(300, 0));
+        add(form, BorderLayout.WEST);
 
-        JPanel kiri = new JPanel(new BorderLayout());
-        kiri.add(isian, BorderLayout.NORTH);
-        kiri.add(Tampilan.baris(
-                Tampilan.tombolUtama("Simpan", this::simpan),
-                Tampilan.tombol("Ubah", this::ubah),
-                Tampilan.tombol("Hapus", this::hapus),
-                Tampilan.tombol("Bersihkan", this::bersihkan)), BorderLayout.CENTER);
-        add(Tampilan.rataAtas(kiri, 375), BorderLayout.WEST);
+        Kartu daftarKartu = new Kartu("Daftar", null);
+        daftarKartu.setKananJudul(Tampilan.baris(txtCari, cbFilter));
+        JPanel bawah = Tampilan.bening(new BorderLayout(0, 10));
+        Tampilan.lebarKolom(tabel, 75, 170, 110, 100, 60, 110);
+        Tampilan.labelWarna(tabel, 2);
+        tabel.getColumnModel().getColumn(4).setCellRenderer(new RendererStok());
+        bawah.add(Tampilan.gulir(tabel), BorderLayout.CENTER);
+        bawah.add(lblJumlah, BorderLayout.SOUTH);
+        daftarKartu.add(bawah, BorderLayout.CENTER);
+        add(daftarKartu, BorderLayout.CENTER);
 
-        JPanel kanan = new JPanel(new BorderLayout(0, 6));
-        kanan.add(Tampilan.baris(new JLabel("Cari kode/nama"), txtCari, cbFilter,
-                Tampilan.tombol("Cari", this::muatData)), BorderLayout.NORTH);
-        txtCari.addActionListener(e -> muatData());
-        cbFilter.addActionListener(e -> muatData());
-        Tampilan.lebarKolom(tabel, 60, 150, 100, 90, 50, 100);
-        kanan.add(new JScrollPane(tabel), BorderLayout.CENTER);
-        add(kanan, BorderLayout.CENTER);
-
-        cbJenis.addActionListener(e -> sesuaikanJenis());
+        cbFilter.saatBerubah(this::muatData);
+        cbJenis.saatBerubah(this::sesuaikanJenis);
         tabel.getSelectionModel().addListSelectionListener(e -> tampilkanPilihan());
         sesuaikanJenis();
         muatData();
@@ -73,15 +87,18 @@ public class FormItemServis extends JPanel {
 
     private void muatData() {
         try {
-            String filter = (String) cbFilter.getSelectedItem();
+            String filter = cbFilter.getNilai();
             String kataKunci = txtCari.getText().trim();
             daftar = "SEMUA".equals(filter) ? itemDao.cari(kataKunci) : itemDao.cari(kataKunci, filter);
             modelTabel.setRowCount(0);
             for (ItemServis item : daftar) {
+                boolean sparepart = item.getPemakaianStok(1) > 0;
                 modelTabel.addRow(new Object[] {
                         item.getKode(), item.getNama(), item.getJenis(),
-                        Format.rupiah(item.getHarga()), item.getStok(), item.getInfoKhusus()});
+                        Format.rupiah(item.getHarga()), sparepart ? item.getStok() : "-", item.getInfoKhusus()});
             }
+            lblJumlah.setText("Menampilkan " + daftar.size() + " item  -  stok merah berarti di bawah "
+                    + DashboardDao.STOK_MINIMUM);
         } catch (SQLException e) {
             Pesan.galat(this, e);
         }
@@ -89,7 +106,7 @@ public class FormItemServis extends JPanel {
 
     /** Setter pada model yang menolak nilai kosong atau tidak sah. */
     private ItemServis bacaIsian() throws SQLException {
-        ItemServis item = ModelFactory.buatItem((String) cbJenis.getSelectedItem());
+        ItemServis item = ModelFactory.buatItem(cbJenis.getNilai());
         item.setId(idTerpilih);
         item.setKode(txtKode.getText());
         item.setNama(txtNama.getText());
@@ -155,7 +172,7 @@ public class FormItemServis extends JPanel {
         }
         ItemServis item = daftar.get(baris);
         idTerpilih = item.getId();
-        cbJenis.setSelectedItem(item.getJenis());
+        cbJenis.setNilai(item.getJenis());
         txtKode.setText(item.getKode());
         txtNama.setText(item.getNama());
         txtHarga.setText(String.valueOf(item.getHarga()));
@@ -166,7 +183,7 @@ public class FormItemServis extends JPanel {
     private void bersihkan() {
         tabel.clearSelection();
         idTerpilih = 0;
-        cbJenis.setSelectedIndex(0);
+        cbJenis.setNilai("JASA");
         txtKode.setText("");
         txtNama.setText("");
         txtHarga.setText("");
@@ -177,11 +194,29 @@ public class FormItemServis extends JPanel {
 
     /** Label kolom khas mengikuti jenis yang dipilih. */
     private void sesuaikanJenis() {
-        boolean sparepart = "SPAREPART".equals(cbJenis.getSelectedItem());
+        boolean sparepart = "SPAREPART".equals(cbJenis.getNilai());
         lblInfo.setText(sparepart ? "Merk" : "Durasi (menit)");
+        txtInfo.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, sparepart ? "Aspira" : "60");
         txtStok.setEnabled(sparepart);
         if (!sparepart) {
             txtStok.setText("0"); // jasa tidak memiliki stok
+        }
+    }
+
+    /** Stok rata kanan, merah tebal bila menipis. */
+    private static final class RendererStok extends DefaultTableCellRenderer {
+        RendererStok() {
+            setHorizontalAlignment(SwingConstants.RIGHT);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable tabel, Object nilai, boolean dipilih,
+                                                       boolean fokus, int baris, int kolom) {
+            super.getTableCellRendererComponent(tabel, nilai, dipilih, false, baris, kolom);
+            boolean menipis = nilai instanceof Integer stok && stok < DashboardDao.STOK_MINIMUM;
+            setForeground(menipis ? Tema.MERAH : Tema.TEKS);
+            setFont(getFont().deriveFont(menipis ? Font.BOLD : Font.PLAIN));
+            return this;
         }
     }
 }

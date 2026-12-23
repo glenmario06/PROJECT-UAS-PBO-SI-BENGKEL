@@ -9,7 +9,7 @@ Teknologi: Java 17+, Swing (FlatLaf), MySQL lewat JDBC, OpenPDF, Maven.
 1. Buka XAMPP, lalu Start **MySQL**.
 2. Database `db_sibengkel` dibuat otomatis saat login pertama. Bila ingin mengembalikan data contoh, impor `sql/db_sibengkel.sql` lewat phpMyAdmin.
 3. Bila user atau password MySQL bukan bawaan XAMPP, ubah `src/main/resources/db.properties`.
-4. Di VS Code pilih **File > Open Folder** ke folder proyek ini, buka `Main.java`, lalu klik **Run**.
+4. Di VS Code pilih **File > Open Folder** ke folder `github` ini (folder yang berisi `pom.xml`), buka `Main.java`, lalu klik **Run**.
 
 Login: `admin` / `admin123` atau `petugas` / `petugas123`.
 
@@ -82,5 +82,8 @@ Kebutuhan modul: L1, L2, Q1-Q3. Commit: `hari-5`.
 | 6 | Memperbaiki diskon nota lama | `Servis.muatDiskon()` |
 | 7 | Menghilangkan SQL stok yang berulang | `ServisDao.ubahStok()` |
 | 8 | Menjalankan kasus uji | `docs/hasil-uji.txt` |
+| 9 | Merancang tampilan di Figma | [desain Figma](https://www.figma.com/design/p1u1a7Wk5LRdCNWYrB1IJp) |
+| 10 | Mengganti tampilan: sidebar, dashboard, kartu, label status | `view/Tema`, `Kartu`, `Ikon`, `Pilihan`, `PanelDashboard`, `dao/DashboardDao` |
+| 11 | Menggambar ulang Class Diagram dan ERD di StarUML | `docs/staruml/SIBengkel.mdj`, `docs/class-diagram.png`, `docs/erd.png` |
 
 Penyusunan kode dibantu asisten AI (Claude) dan dicantumkan di laporan Bagian 8.

@@ -9,6 +9,7 @@ import java.util.Locale;
 public final class Format {
     private static final Locale INDONESIA = Locale.forLanguageTag("id-ID");
     private static final DateTimeFormatter TANGGAL = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+    private static final DateTimeFormatter TANGGAL_PANJANG = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", INDONESIA);
 
     private Format() {
     }
@@ -19,6 +20,11 @@ public final class Format {
 
     public static String tanggal(LocalDate tanggal) {
         return tanggal.format(TANGGAL);
+    }
+
+    /** Contoh: Rabu, 23 Desember 2026. */
+    public static String tanggalPanjang(LocalDate tanggal) {
+        return tanggal.format(TANGGAL_PANJANG);
     }
 
     /** Mengubah teks menjadi bilangan bulat dengan pesan yang mudah dipahami. */
