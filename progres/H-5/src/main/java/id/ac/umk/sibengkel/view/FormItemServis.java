@@ -46,7 +46,7 @@ public class FormItemServis extends JPanel {
     public FormItemServis() {
         super(new BorderLayout(20, 0));
         setOpaque(false);
-        txtKode.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "JS005 / SP006");
+        txtKode.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "JSxxx atau SPxxx");
         txtNama.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Nama jasa atau sparepart");
         txtHarga.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "50000");
 

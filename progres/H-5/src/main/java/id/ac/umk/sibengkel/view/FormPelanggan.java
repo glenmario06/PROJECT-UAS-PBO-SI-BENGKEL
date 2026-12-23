@@ -40,7 +40,7 @@ public class FormPelanggan extends JPanel {
     public FormPelanggan() {
         super(new BorderLayout(20, 0));
         setOpaque(false);
-        txtKode.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "PLG006");
+        txtKode.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "PLGxxx, contoh PLG501");
         txtNama.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Nama lengkap");
         txtNoHp.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "08xxxxxxxxxx");
         txtNoPolisi.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "K 1234 AB");
@@ -188,6 +188,6 @@ public class FormPelanggan extends JPanel {
     private void sesuaikanJenis() {
         boolean member = "MEMBER".equals(cbJenis.getNilai());
         lblInfo.setText(member ? "No. member" : "Alamat");
-        txtInfo.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, member ? "MBR-003" : "Alamat rumah");
+        txtInfo.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, member ? "MBR-xxx" : "Alamat rumah");
     }
 }
