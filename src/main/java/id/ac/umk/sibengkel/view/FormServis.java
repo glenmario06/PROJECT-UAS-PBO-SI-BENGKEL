@@ -7,8 +7,10 @@ import id.ac.umk.sibengkel.model.ItemServis;
 import id.ac.umk.sibengkel.model.Pelanggan;
 import id.ac.umk.sibengkel.model.Petugas;
 import id.ac.umk.sibengkel.model.Servis;
+import id.ac.umk.sibengkel.service.LaporanService;
 import id.ac.umk.sibengkel.service.ServisService;
 import id.ac.umk.sibengkel.util.Format;
+import id.ac.umk.sibengkel.util.Pesan;
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.sql.SQLException;
@@ -16,7 +18,6 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
@@ -111,7 +112,8 @@ public class FormServis extends JPanel {
         panel.add(new JScrollPane(tabelDaftar), BorderLayout.CENTER);
         panel.add(Tampilan.baris(
                 Tampilan.tombolUtama("Tandai Selesai", this::selesaikan),
-                Tampilan.tombol("Batalkan Servis", this::batalkan)), BorderLayout.SOUTH);
+                Tampilan.tombol("Batalkan Servis", this::batalkan),
+                Tampilan.tombol("Cetak Nota", this::cetakNota)), BorderLayout.SOUTH);
         txtCari.addActionListener(e -> muatDaftar());
         cbStatus.addActionListener(e -> muatDaftar());
         return panel;
@@ -134,7 +136,7 @@ public class FormServis extends JPanel {
             txtJumlah.setText("1");
             segarkanDetail();
         } catch (SQLException e) {
-            tampilGalat(e);
+            Pesan.galat(this, e);
         }
     }
 
@@ -162,14 +164,14 @@ public class FormServis extends JPanel {
             txtJumlah.setText("1");
             segarkanDetail();
         } catch (IllegalArgumentException e) {
-            tampilGalat(e);
+            Pesan.galat(this, e);
         }
     }
 
     private void hapusItem() {
         int baris = tabelDetail.getSelectedRow();
         if (baris < 0) {
-            tampilGalat(new IllegalArgumentException("Pilih dulu item pada tabel."));
+            Pesan.galat(this, new IllegalArgumentException("Pilih dulu item pada tabel."));
             return;
         }
         servis.hapusDetail(baris);
@@ -183,9 +185,9 @@ public class FormServis extends JPanel {
             String nomor = servis.getNoServis();
             mulaiBaru();
             muatDaftar();
-            JOptionPane.showMessageDialog(this, "Servis tersimpan dengan nomor " + nomor + ".");
+            Pesan.info(this, "Servis tersimpan dengan nomor " + nomor + ".");
         } catch (SQLException | IllegalArgumentException | IllegalStateException e) {
-            tampilGalat(e);
+            Pesan.galat(this, e);
         }
     }
 
@@ -213,7 +215,7 @@ public class FormServis extends JPanel {
                         Format.rupiah(s.getTotalBayar()), s.getStatus()});
             }
         } catch (SQLException e) {
-            tampilGalat(e);
+            Pesan.galat(this, e);
         }
     }
 
@@ -230,40 +232,31 @@ public class FormServis extends JPanel {
             Servis s = servisTerpilih();
             servisService.selesaikan(s);
             muatDaftar();
-            JOptionPane.showMessageDialog(this, "Servis " + s.getNoServis() + " selesai.");
+            Pesan.info(this, "Servis " + s.getNoServis() + " selesai.");
         } catch (SQLException | IllegalArgumentException | IllegalStateException e) {
-            tampilGalat(e);
+            Pesan.galat(this, e);
         }
     }
 
     private void batalkan() {
         try {
             Servis s = servisTerpilih();
-            if (JOptionPane.showConfirmDialog(this, "Batalkan servis " + s.getNoServis() + "?", "Konfirmasi",
-                    JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            if (Pesan.konfirmasi(this, "Batalkan servis " + s.getNoServis() + "?")) {
                 servisService.batalkan(s);
                 mulaiBaru(); // stok pada pilihan item ikut diperbarui
                 muatDaftar();
-                JOptionPane.showMessageDialog(this, "Servis dibatalkan dan stok dikembalikan.");
+                Pesan.info(this, "Servis dibatalkan dan stok dikembalikan.");
             }
         } catch (SQLException | IllegalArgumentException | IllegalStateException e) {
-            tampilGalat(e);
+            Pesan.galat(this, e);
         }
     }
 
-    private void tampilGalat(Exception e) {
-        if (e instanceof SQLException sql) {
-            String pesan = "Terjadi kesalahan database: " + sql.getMessage();
-            if (sql.getSQLState() != null && sql.getSQLState().startsWith("08")) {
-                pesan = "MySQL tidak terhubung. Pastikan MySQL di XAMPP sudah Start.";
-            } else if (sql.getErrorCode() == 1451) {
-                pesan = "Data tidak dapat dihapus karena sudah dipakai dalam transaksi.";
-            } else if (sql.getErrorCode() == 1062) {
-                pesan = "Kode sudah dipakai. Gunakan kode lain.";
-            }
-            JOptionPane.showMessageDialog(this, pesan, "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Peringatan", JOptionPane.WARNING_MESSAGE);
+    private void cetakNota() {
+        try {
+            new PreviewLaporan(this, new LaporanService().buatNota(servisTerpilih().getNoServis())).setVisible(true);
+        } catch (SQLException | IllegalArgumentException e) {
+            Pesan.galat(this, e);
         }
     }
 }

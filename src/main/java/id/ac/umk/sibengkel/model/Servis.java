@@ -18,6 +18,7 @@ public class Servis {
     private Petugas petugas;     // association
     private String keluhan;
     private String status = PROSES;
+    private Long diskonTersimpan; // terisi hanya untuk servis yang dimuat dari database
     private final List<DetailServis> daftarDetail = new ArrayList<>(); // composition
 
     public Servis() {
@@ -53,6 +54,11 @@ public class Servis {
         daftarDetail.add(new DetailServis(item, jumlah, harga, subtotal));
     }
 
+    /** Diskon transaksi lama tidak ikut berubah walau jenis pelanggan kini berbeda. */
+    public void muatDiskon(long diskon) {
+        this.diskonTersimpan = diskon;
+    }
+
     public void hapusDetail(int indeks) {
         daftarDetail.remove(indeks);
     }
@@ -67,6 +73,9 @@ public class Servis {
     }
 
     public long getDiskon() {
+        if (diskonTersimpan != null) {
+            return diskonTersimpan;
+        }
         return pelanggan == null ? 0 : pelanggan.hitungDiskon(getTotalBiaya());
     }
 

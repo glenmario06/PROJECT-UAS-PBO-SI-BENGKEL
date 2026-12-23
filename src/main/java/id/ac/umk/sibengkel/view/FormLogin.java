@@ -1,14 +1,15 @@
 package id.ac.umk.sibengkel.view;
 
+import id.ac.umk.sibengkel.dao.PersiapanDatabase;
 import id.ac.umk.sibengkel.dao.PetugasDao;
 import id.ac.umk.sibengkel.model.Petugas;
+import id.ac.umk.sibengkel.util.Pesan;
 import java.awt.BorderLayout;
 import java.sql.SQLException;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
@@ -47,6 +48,7 @@ public class FormLogin extends JFrame {
             if (username.isEmpty() || password.isEmpty()) {
                 throw new IllegalArgumentException("Username dan password wajib diisi.");
             }
+            new PersiapanDatabase().pastikanAda();
             Petugas petugas = petugasDao.login(username, password);
             if (petugas == null) {
                 throw new IllegalArgumentException("Username atau password salah.");
@@ -54,23 +56,7 @@ public class FormLogin extends JFrame {
             new MenuUtama(petugas).setVisible(true);
             dispose();
         } catch (SQLException | IllegalArgumentException e) {
-            tampilGalat(e);
-        }
-    }
-
-    private void tampilGalat(Exception e) {
-        if (e instanceof SQLException sql) {
-            String pesan = "Terjadi kesalahan database: " + sql.getMessage();
-            if (sql.getSQLState() != null && sql.getSQLState().startsWith("08")) {
-                pesan = "MySQL tidak terhubung. Pastikan MySQL di XAMPP sudah Start.";
-            } else if (sql.getErrorCode() == 1451) {
-                pesan = "Data tidak dapat dihapus karena sudah dipakai dalam transaksi.";
-            } else if (sql.getErrorCode() == 1062) {
-                pesan = "Kode sudah dipakai. Gunakan kode lain.";
-            }
-            JOptionPane.showMessageDialog(this, pesan, "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Peringatan", JOptionPane.WARNING_MESSAGE);
+            Pesan.galat(this, e);
         }
     }
 }

@@ -23,6 +23,13 @@ public final class Koneksi {
                 p.getProperty("db.url"), p.getProperty("db.user"), p.getProperty("db.password", ""));
     }
 
+    /** Koneksi ke server MySQL tanpa memilih database, dipakai saat database belum dibuat. */
+    public static Connection getKoneksiServer() throws SQLException {
+        Properties p = bacaPengaturan();
+        String url = p.getProperty("db.url").replaceFirst("^(jdbc:mysql://[^/]+/)[^?]*", "$1");
+        return DriverManager.getConnection(url, p.getProperty("db.user"), p.getProperty("db.password", ""));
+    }
+
     /** db.properties di folder kerja didahulukan; bila tidak ada, dipakai yang di dalam aplikasi. */
     private static Properties bacaPengaturan() throws SQLException {
         Path luar = Path.of(NAMA_FILE);

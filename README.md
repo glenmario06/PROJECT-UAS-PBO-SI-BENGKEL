@@ -7,7 +7,7 @@ Teknologi: Java 17+, Swing (FlatLaf), MySQL lewat JDBC, OpenPDF, Maven.
 ## Menjalankan
 
 1. Buka XAMPP, lalu Start **MySQL**.
-2. Impor `sql/db_sibengkel.sql` lewat phpMyAdmin.
+2. Database `db_sibengkel` dibuat otomatis saat login pertama. Bila ingin mengembalikan data contoh, impor `sql/db_sibengkel.sql` lewat phpMyAdmin.
 3. Bila user atau password MySQL bukan bawaan XAMPP, ubah `src/main/resources/db.properties`.
 4. Di VS Code pilih **File > Open Folder** ke folder proyek ini, buka `Main.java`, lalu klik **Run**.
 
@@ -67,5 +67,20 @@ Kebutuhan modul: D4, F4. Commit: `hari-4`.
 | 3 | Menghitung biaya dan diskon secara polimorfis | `Servis.getTotalBiaya()`, `getDiskon()` |
 | 4 | Membuat form servis baru dan daftar servis | `view/FormServis` |
 | 5 | Membatalkan servis dan mengembalikan stok | `dao/ServisDao.batalkan()` |
+
+### [H-5](H-5): Laporan, exception handling, pengujian, dan refactoring
+
+Kebutuhan modul: L1, L2, Q1-Q3. Commit: `hari-5`.
+
+| No | Tugas | Hasil |
+|---|---|---|
+| 1 | Membuat nota servis (L1) | `service/LaporanService.buatNota()` |
+| 2 | Membuat rekap per periode (L2) | `dao/LaporanDao.rekapPelanggan()` |
+| 3 | Membuat preview, cetak, dan ekspor PDF | `view/PreviewLaporan`, `util/LaporanPdf` |
+| 4 | Menyatukan penanganan kesalahan | `util/Pesan` |
+| 5 | Membuat database otomatis bila belum ada | `dao/PersiapanDatabase` |
+| 6 | Memperbaiki diskon nota lama | `Servis.muatDiskon()` |
+| 7 | Menghilangkan SQL stok yang berulang | `ServisDao.ubahStok()` |
+| 8 | Menjalankan kasus uji | `docs/hasil-uji.txt` |
 
 Penyusunan kode dibantu asisten AI (Claude) dan dicantumkan di laporan Bagian 8.

@@ -35,17 +35,7 @@ public class ServisDao {
                 servis.setId(simpanHeader(con, servis));
                 for (DetailServis d : servis.getDaftarDetail()) {
                     simpanDetail(con, servis.getId(), d);
-                    int pakai = d.getItem().getPemakaianStok(d.getJumlah());
-                    String sql = "UPDATE item_servis SET stok = stok - ? WHERE id = ? AND stok >= ?";
-                    try (PreparedStatement ps = con.prepareStatement(sql)) {
-                        ps.setInt(1, pakai);
-                        ps.setInt(2, d.getItem().getId());
-                        ps.setInt(3, pakai);
-                        if (ps.executeUpdate() == 0) {
-                            throw new IllegalStateException(
-                                    "Stok " + d.getItem().getNama() + " tidak cukup.");
-                        }
-                    }
+                    ubahStok(con, d.getItem(), -d.getItem().getPemakaianStok(d.getJumlah()));
                 }
                 con.commit();
             } catch (SQLException | RuntimeException e) {
@@ -62,13 +52,7 @@ public class ServisDao {
             try {
                 ubahStatus(con, servis.getId(), Servis.BATAL);
                 for (DetailServis d : servis.getDaftarDetail()) {
-                    int pakai = d.getItem().getPemakaianStok(d.getJumlah());
-                    String sql = "UPDATE item_servis SET stok = stok + ? WHERE id = ?";
-                    try (PreparedStatement ps = con.prepareStatement(sql)) {
-                        ps.setInt(1, pakai);
-                        ps.setInt(2, d.getItem().getId());
-                        ps.executeUpdate();
-                    }
+                    ubahStok(con, d.getItem(), d.getItem().getPemakaianStok(d.getJumlah()));
                 }
                 con.commit();
             } catch (SQLException | RuntimeException e) {
@@ -172,6 +156,19 @@ public class ServisDao {
         }
     }
 
+    /** Perubahan negatif mengurangi stok, positif menambah. Stok tidak pernah menjadi negatif. */
+    private void ubahStok(Connection con, ItemServis item, int perubahan) throws SQLException {
+        String sql = "UPDATE item_servis SET stok = stok + ? WHERE id = ? AND stok + ? >= 0";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, perubahan);
+            ps.setInt(2, item.getId());
+            ps.setInt(3, perubahan);
+            if (ps.executeUpdate() == 0) {
+                throw new IllegalStateException("Stok " + item.getNama() + " tidak cukup.");
+            }
+        }
+    }
+
     /** Hanya servis berstatus PROSES yang boleh berubah status. */
     private void ubahStatus(Connection con, int id, String statusBaru) throws SQLException {
         String sql = "UPDATE servis SET status = ? WHERE id = ? AND status = 'PROSES'";
@@ -221,6 +218,7 @@ public class ServisDao {
         servis.setNoServis(rs.getString("no_servis"));
         servis.setTanggal(rs.getDate("tanggal").toLocalDate());
         servis.setStatus(rs.getString("status"));
+        servis.muatDiskon(rs.getLong("diskon"));
         return servis;
     }
 }

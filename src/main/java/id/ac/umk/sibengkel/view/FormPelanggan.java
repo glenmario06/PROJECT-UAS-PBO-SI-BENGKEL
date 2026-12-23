@@ -3,12 +3,12 @@ package id.ac.umk.sibengkel.view;
 import id.ac.umk.sibengkel.dao.PelangganDao;
 import id.ac.umk.sibengkel.model.Pelanggan;
 import id.ac.umk.sibengkel.model.ModelFactory;
+import id.ac.umk.sibengkel.util.Pesan;
 import java.awt.BorderLayout;
 import java.sql.SQLException;
 import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -82,7 +82,7 @@ public class FormPelanggan extends JPanel {
                         pelanggan.getNoPolisi(), pelanggan.getJenis(), pelanggan.getInfoKhusus()});
             }
         } catch (SQLException e) {
-            tampilGalat(e);
+            Pesan.galat(this, e);
         }
     }
 
@@ -109,7 +109,7 @@ public class FormPelanggan extends JPanel {
             pelangganDao.simpan(bacaIsian());
             selesai("Data pelanggan tersimpan.");
         } catch (SQLException | IllegalArgumentException e) {
-            tampilGalat(e);
+            Pesan.galat(this, e);
         }
     }
 
@@ -119,20 +119,19 @@ public class FormPelanggan extends JPanel {
             pelangganDao.ubah(bacaIsian());
             selesai("Data pelanggan diubah.");
         } catch (SQLException | IllegalArgumentException e) {
-            tampilGalat(e);
+            Pesan.galat(this, e);
         }
     }
 
     private void hapus() {
         try {
             pastikanTerpilih();
-            if (JOptionPane.showConfirmDialog(this, "Hapus " + txtNama.getText() + "?", "Konfirmasi",
-                    JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            if (Pesan.konfirmasi(this, "Hapus " + txtNama.getText() + "?")) {
                 pelangganDao.hapus(idTerpilih);
                 selesai("Data pelanggan dihapus.");
             }
         } catch (SQLException | IllegalArgumentException e) {
-            tampilGalat(e);
+            Pesan.galat(this, e);
         }
     }
 
@@ -145,7 +144,7 @@ public class FormPelanggan extends JPanel {
     private void selesai(String pesan) {
         bersihkan();
         muatData();
-        JOptionPane.showMessageDialog(this, pesan);
+        Pesan.info(this, pesan);
     }
 
     private void tampilkanPilihan() {
@@ -178,21 +177,5 @@ public class FormPelanggan extends JPanel {
     /** Label kolom khas mengikuti jenis yang dipilih. */
     private void sesuaikanJenis() {
         lblInfo.setText("MEMBER".equals(cbJenis.getSelectedItem()) ? "No. member" : "Alamat");
-    }
-
-    private void tampilGalat(Exception e) {
-        if (e instanceof SQLException sql) {
-            String pesan = "Terjadi kesalahan database: " + sql.getMessage();
-            if (sql.getSQLState() != null && sql.getSQLState().startsWith("08")) {
-                pesan = "MySQL tidak terhubung. Pastikan MySQL di XAMPP sudah Start.";
-            } else if (sql.getErrorCode() == 1451) {
-                pesan = "Data tidak dapat dihapus karena sudah dipakai dalam transaksi.";
-            } else if (sql.getErrorCode() == 1062) {
-                pesan = "Kode sudah dipakai. Gunakan kode lain.";
-            }
-            JOptionPane.showMessageDialog(this, pesan, "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Peringatan", JOptionPane.WARNING_MESSAGE);
-        }
     }
 }
