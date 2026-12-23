@@ -1,0 +1,38 @@
+{
+    "folders": [
+        { "path": ".", "name": "SIBengkel02" }
+    ],
+    "settings": {
+        "files.encoding": "utf8",
+        "files.exclude": { "target": true, "**/target": true },
+        "java.import.exclusions": [
+            "**/node_modules/**",
+            "**/.metadata/**",
+            "**/archetype-resources/**",
+            "**/META-INF/maven/**",
+            "**/progres/**"
+        ],
+        "java.configuration.updateBuildConfiguration": "automatic"
+    },
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "type": "java",
+                "name": "SIBengkel (GUI)",
+                "request": "launch",
+                "mainClass": "id.ac.umk.sibengkel.Main",
+                "projectName": "sibengkel",
+                "cwd": "${workspaceFolder}"
+            },
+            {
+                "type": "java",
+                "name": "Demo Polymorphism (konsol)",
+                "request": "launch",
+                "mainClass": "id.ac.umk.sibengkel.DemoPolymorphism",
+                "projectName": "sibengkel",
+                "cwd": "${workspaceFolder}"
+            }
+        ]
+    }
+}

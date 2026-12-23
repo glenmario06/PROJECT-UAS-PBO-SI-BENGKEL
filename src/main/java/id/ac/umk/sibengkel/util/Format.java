@@ -18,6 +18,17 @@ public final class Format {
         return "Rp" + NumberFormat.getIntegerInstance(INDONESIA).format(nilai);
     }
 
+    /** Rupiah singkat untuk kartu angka, contoh Rp10,6 jt. Nilai di bawah 1 juta ditulis lengkap. */
+    public static String rupiahRingkas(long nilai) {
+        if (Math.abs(nilai) < 1_000_000) {
+            return rupiah(nilai);
+        }
+        boolean miliar = Math.abs(nilai) >= 1_000_000_000;
+        NumberFormat f = NumberFormat.getNumberInstance(INDONESIA);
+        f.setMaximumFractionDigits(1);
+        return "Rp" + f.format(nilai / (miliar ? 1e9 : 1e6)) + (miliar ? " M" : " jt");
+    }
+
     public static String tanggal(LocalDate tanggal) {
         return tanggal.format(TANGGAL);
     }

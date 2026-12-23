@@ -20,6 +20,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
@@ -34,11 +35,12 @@ class PanelDashboard extends JPanel {
             DashboardDao.Ringkasan r = new DashboardDao().ringkasan(LocalDate.now());
             JPanel statistik = Tampilan.bening(new GridLayout(1, 4, 20, 0));
             statistik.add(kartuAngka("users", Tema.BIRU, Tema.BIRU_MUDA, "Pelanggan",
-                    String.valueOf(r.pelanggan()), r.member() + " di antaranya member"));
+                    String.valueOf(r.pelanggan()), r.member() + " member"));
             statistik.add(kartuAngka("clipboard", Tema.KUNING, Tema.KUNING_MUDA, "Servis Diproses",
                     String.valueOf(r.servisProses()), "masih dikerjakan"));
             statistik.add(kartuAngka("banknote", Tema.HIJAU, Tema.HIJAU_MUDA, "Pendapatan Bulan Ini",
-                    Format.rupiah(r.pendapatanBulanIni()), r.servisSelesaiBulanIni() + " servis selesai"));
+                    Format.rupiahRingkas(r.pendapatanBulanIni()), r.servisSelesaiBulanIni() + " servis selesai",
+                    Format.rupiah(r.pendapatanBulanIni())));
             statistik.add(kartuAngka("alert", Tema.MERAH, Tema.MERAH_MUDA, "Stok Menipis",
                     r.stokMenipis() + " item", "stok di bawah " + DashboardDao.STOK_MINIMUM));
             add(statistik, BorderLayout.NORTH);
@@ -51,7 +53,14 @@ class PanelDashboard extends JPanel {
     }
 
     private static JComponent kartuAngka(String ikon, Color warna, Color latar, String judul, String angka, String sub) {
+        return kartuAngka(ikon, warna, latar, judul, angka, sub, null);
+    }
+
+    /** tooltip berisi nilai lengkap bila angka di kartu diringkas. */
+    private static JComponent kartuAngka(String ikon, Color warna, Color latar, String judul, String angka, String sub,
+            String tooltip) {
         Kartu kartu = new Kartu();
+        kartu.setToolTipText(tooltip);
         JPanel teks = Tampilan.bening(new BorderLayout(0, 4));
         teks.add(Tampilan.teks(judul, 12f, Font.BOLD, Tema.REDUP), BorderLayout.NORTH);
         teks.add(Tampilan.teks(angka, 24f, Font.BOLD, Tema.TEKS), BorderLayout.CENTER);
@@ -101,7 +110,14 @@ class PanelDashboard extends JPanel {
         if (baris.isEmpty()) {
             baris.add(Tampilan.keterangan("Semua stok aman."));
         }
-        kartu.add(Tampilan.tumpuk(10, baris.toArray(JComponent[]::new)), BorderLayout.CENTER);
+        // daftar bisa di-scroll bila sparepart yang menipis banyak
+        JScrollPane gulir = new JScrollPane(Tampilan.tumpuk(10, baris.toArray(JComponent[]::new)));
+        gulir.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+        gulir.setOpaque(false);
+        gulir.getViewport().setOpaque(false);
+        gulir.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        gulir.getVerticalScrollBar().setUnitIncrement(16);
+        kartu.add(gulir, BorderLayout.CENTER);
         kartu.add(Tampilan.tombol("Buka Item Servis", bukaItemServis), BorderLayout.SOUTH);
         kartu.setPreferredSize(new Dimension(300, 0));
         return kartu;

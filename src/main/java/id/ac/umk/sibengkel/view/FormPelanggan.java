@@ -65,7 +65,7 @@ public class FormPelanggan extends JPanel {
         Kartu daftarKartu = new Kartu("Daftar", null);
         daftarKartu.setKananJudul(Tampilan.baris(txtCari, cbFilter));
         JPanel bawah = Tampilan.bening(new BorderLayout(0, 10));
-        Tampilan.lebarKolom(tabel, 80, 130, 125, 95, 95, 150);
+        Tampilan.lebarKolom(tabel, 85, 130, 120, 90, 90, 100);
         Tampilan.labelWarna(tabel, 4);
         bawah.add(Tampilan.gulir(tabel), BorderLayout.CENTER);
         bawah.add(lblJumlah, BorderLayout.SOUTH);

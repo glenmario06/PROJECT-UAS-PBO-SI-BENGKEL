@@ -11,6 +11,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Insets;
 import java.awt.print.PageFormat;
 import java.awt.print.Printable;
 import java.awt.print.PrinterException;
@@ -76,14 +77,18 @@ public class PreviewLaporan extends JDialog implements Printable {
         for (int i = 0; i < laporan.kolom().length; i++) {
             String kolom = laporan.kolom()[i];
             boolean sempit = kolom.equals("Servis") || (kolom.equals("Item") && i > 1);
-            tabel.getColumnModel().getColumn(i).setPreferredWidth(i == 1 ? 130 : sempit ? 68 : 90);
+            tabel.getColumnModel().getColumn(i).setPreferredWidth(i == 0 ? 75 : i == 1 ? 130 : sempit ? 60 : kolom.startsWith("Total") ? 105 : 95);
         }
         JPanel panelTabel = new JPanel(new BorderLayout());
         panelTabel.setBackground(Color.WHITE);
         panelTabel.setBorder(BorderFactory.createEmptyBorder(12, 0, 12, 0));
         panelTabel.add(tabel.getTableHeader(), BorderLayout.NORTH);
         panelTabel.add(tabel, BorderLayout.CENTER);
-        panelTabel.setPreferredSize(new Dimension(700, 40 + 31 * laporan.baris().size()));
+        // tinggi dihitung dari ukuran header dan baris yang sebenarnya, bukan angka tetap
+        Insets tepi = panelTabel.getInsets();
+        int tinggi = tepi.top + tepi.bottom + tabel.getTableHeader().getPreferredSize().height
+                + tabel.getRowHeight() * tabel.getRowCount();
+        panelTabel.setPreferredSize(new Dimension(700, tinggi));
         tambah(panelTabel);
 
         for (String[] baris : laporan.ringkasan()) {

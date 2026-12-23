@@ -1,0 +1,38 @@
+Hasil kasus uji SIBengkel dengan data contoh besar (500 pelanggan, 100 item, 1.000 servis).
+Dijalankan lewat class model, DAO, dan service yang sama dengan yang dipanggil form. Tanggal uji: 23-12-2026.
+
+LULUS 1. Database belum ada, dibuat otomatis => petugas|pelanggan|item|servis|detail = 2|500|100|1000|2685;
+LULUS 2. Login password salah => Username atau password salah.
+LULUS 3. Login benar => Admin Bengkel
+LULUS 4. Simpan pelanggan => PLG501|Nina Wulandari|K 6789 FG|MEMBER;
+LULUS 5. Nama kosong => Nama pelanggan tidak boleh kosong.
+LULUS 6. Kode duplikat => Kode PLG001 sudah dipakai.
+LULUS 7. Ubah no HP => 081299999999;
+LULUS 8. Hapus pelanggan tanpa transaksi => sisa 500;
+LULUS 9. Hapus pelanggan bertransaksi => SQL 1451: Cannot delete or update a parent row: a foreign key constraint fails (`db_sibengkel`.`servis`, CONSTRAINT `fk_servis_pelanggan` FOREIGN KEY (`pelanggan_id`) REFERENCES `pelanggan` (`id`))
+LULUS 10. Cari 'si' + MEMBER => 16 baris, semua MEMBER dan mengandung 'si', contoh: Siti Aminah, Maya Kurniasih
+LULUS 11. Filter jenis REGULER => 325 baris
+LULUS 12. Harga bukan angka => Harga harus berupa angka bulat.
+LULUS 13. Stok negatif => Stok tidak boleh negatif.
+LULUS 14. Simpan sparepart => SP081|110000|5;
+LULUS 15. Ubah stok => 6;
+LULUS 16. Hapus item => 0;
+LULUS 17. Kode item duplikat => Kode SP006 sudah dipakai.
+LULUS 18. Nota tidak ada => No. servis SRV-00 tidak ditemukan.
+LULUS 19. Nota L1 SRV-20261221-001 => 3 item, Total biaya Rp175.000, Diskon Rp17.500, Total bayar Rp157.500
+LULUS 20. Rekap L2 Desember => 56 pelanggan, Jumlah servis 60, Total pendapatan Rp10.629.000 (cek SQL langsung: 60|10629000;)
+LULUS 21. Rekap L2 setahun (data besar) => 428 pelanggan, Jumlah servis 960, Total pendapatan Rp172.696.500
+LULUS 22. Tanggal terbalik => Tanggal awal tidak boleh setelah tanggal akhir.
+LULUS 23. Simpan servis member => nomor SRV-20261223-001, DB=125000|12500; stok SP001|SP003 = 37;45;
+LULUS 24. Stok kurang => Stok Ban Luar 80/90-14 tidak cukup. Sisa stok: 8.
+LULUS 25. Reguler 6 item => Pelanggan REGULER maksimal 5 macam item per servis.
+LULUS 26. Tanpa item => Tambahkan minimal satu item servis.
+LULUS 27. Batalkan servis => status BATAL; stok=38;47;
+LULUS 28. Selesaikan servis yang batal => Servis ini sudah selesai atau sudah dibatalkan.
+LULUS 29. Tandai selesai => SELESAI;
+LULUS 30. Rollback bila detail kedua gagal => Stok Ban Luar 80/90-14 tidak cukup. 1001|2688|38; == 1001|2688|38;
+LULUS 31. Diskon nota lama tetap setelah jadi member => diskon Rp0
+LULUS 32. Daftar servis 1.000 transaksi => 1001 baris dalam 380 ms
+LULUS 33. MySQL tidak aktif => MySQL tidak terhubung. Pastikan MySQL di XAMPP sudah Start dan db.properties benar.
+
+Jumlah kasus: 33, GAGAL=0
